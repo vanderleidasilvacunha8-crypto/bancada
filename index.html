@@ -115,6 +115,8 @@ header{padding:42px 0 14px}
 }
 .field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(212,80,28,.15)}
 .field .unit{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:12px;color:var(--ink-soft);pointer-events:none}
+.field .rs{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:13px;color:var(--ink-soft);pointer-events:none}
+.field input.hasrs{padding-left:38px}
 .subhead{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft);margin:24px 0 12px;display:flex;align-items:center;gap:10px}
 .subhead::after{content:"";flex:1;height:1px;background:var(--line)}
 
@@ -251,10 +253,12 @@ const ICONS = {
   gaveteiro:`<svg viewBox="0 0 100 100" fill="none" stroke="#1b1915" stroke-width="2"><rect x="28" y="22" width="44" height="58" rx="2"/><line x1="28" y1="37" x2="72" y2="37"/><line x1="28" y1="52" x2="72" y2="52"/><line x1="28" y1="66" x2="72" y2="66"/><line x1="44" y1="29" x2="56" y2="29" stroke="#d4501c" stroke-width="2.5"/><line x1="44" y1="44" x2="56" y2="44" stroke="#d4501c" stroke-width="2.5"/><line x1="44" y1="59" x2="56" y2="59" stroke="#d4501c" stroke-width="2.5"/></svg>`,
   nicho:`<svg viewBox="0 0 100 100" fill="none" stroke="#1b1915" stroke-width="2"><rect x="18" y="36" width="64" height="28" rx="2"/><line x1="18" y1="50" x2="82" y2="50" stroke="#d4501c"/></svg>`,
   estante:`<svg viewBox="0 0 100 100" fill="none" stroke="#1b1915" stroke-width="2"><rect x="28" y="14" width="44" height="74" rx="2"/><line x1="28" y1="32" x2="72" y2="32" stroke="#d4501c"/><line x1="28" y1="50" x2="72" y2="50" stroke="#d4501c"/><line x1="28" y1="68" x2="72" y2="68" stroke="#d4501c"/></svg>`,
+  balcaoMisto:`<svg viewBox="0 0 100 100" fill="none" stroke="#1b1915" stroke-width="2"><rect x="16" y="26" width="68" height="58" rx="2"/><rect x="16" y="20" width="68" height="6" rx="1" fill="#d4501c" stroke="none"/><line x1="16" y1="37" x2="84" y2="37"/><line x1="16" y1="48" x2="84" y2="48"/><line x1="16" y1="59" x2="84" y2="59"/><line x1="50" y1="59" x2="50" y2="84"/><line x1="44" y1="31" x2="56" y2="31" stroke="#d4501c" stroke-width="2.5"/><line x1="44" y1="42" x2="56" y2="42" stroke="#d4501c" stroke-width="2.5"/><line x1="44" y1="53" x2="56" y2="53" stroke="#d4501c" stroke-width="2.5"/><circle cx="45" cy="71" r="1.7" fill="#d4501c" stroke="none"/><circle cx="55" cy="71" r="1.7" fill="#d4501c" stroke="none"/></svg>`,
 };
 
 const MODELOS = {
   balcao:   {nome:'Balcão de cozinha', icon:ICONS.balcao,   d:{L:800,A:700,P:550},  prat:1, portas:2, gav:0, divisoria:false, cabide:false, pe:true},
+  balcaoMisto:{nome:'Balcão c/ gavetas', icon:ICONS.balcaoMisto, d:{L:800,A:850,P:550}, prat:0, portas:2, gav:3, divisoria:false, cabide:false, pe:true},
   aereo:    {nome:'Armário aéreo',     icon:ICONS.aereo,    d:{L:800,A:700,P:350},  prat:1, portas:2, gav:0, divisoria:false, cabide:false, pe:false},
   guarda:   {nome:'Guarda-roupa',      icon:ICONS.guarda,   d:{L:1500,A:2200,P:550},prat:3, portas:3, gav:0, divisoria:true,  cabide:true,  pe:false},
   banheiro: {nome:'Armário de banheiro',icon:ICONS.banheiro,d:{L:600,A:600,P:300},  prat:1, portas:2, gav:0, divisoria:false, cabide:false, pe:false},
@@ -297,17 +301,24 @@ function montarConfig(id){
   cfg.classList.add('on');
 
   const opcoesExtra = `
-    ${m.gav>0 ? `
-      <div class="field"><label>Nº de gavetas</label><div class="inwrap"><input type="number" id="f-gav" value="${m.gav}" min="1" max="8"></div></div>
-    ` : `
-      <div class="field"><label>Nº de prateleiras</label><div class="inwrap"><input type="number" id="f-prat" value="${m.prat}" min="0" max="12"></div></div>
-      <div class="field"><label>Portas</label><div class="inwrap"><select id="f-portas">
-        <option value="0" ${m.portas===0?'selected':''}>Sem porta (aberto)</option>
-        <option value="1" ${m.portas===1?'selected':''}>1 porta</option>
-        <option value="2" ${m.portas===2?'selected':''}>2 portas</option>
-        <option value="3" ${m.portas===3?'selected':''}>3 portas</option>
-      </select></div></div>
-    `}
+    <div class="field"><label>Nº de prateleiras</label><div class="inwrap"><input type="number" id="f-prat" value="${m.prat}" min="0" max="12"></div></div>
+    <div class="field"><label>Nº de gavetas</label><div class="inwrap"><input type="number" id="f-gav" value="${m.gav}" min="0" max="8"></div></div>
+    <div class="field"><label>Altura de cada gaveta</label><div class="inwrap"><input type="number" id="f-galt" value="180" min="80" max="400"><span class="unit">mm</span></div></div>
+    <div class="field"><label>Portas</label><div class="inwrap"><select id="f-portas">
+      <option value="0" ${m.portas===0?'selected':''}>Sem porta</option>
+      <option value="1" ${m.portas===1?'selected':''}>1 porta</option>
+      <option value="2" ${m.portas===2?'selected':''}>2 portas</option>
+      <option value="3" ${m.portas===3?'selected':''}>3 portas</option>
+      <option value="4" ${m.portas===4?'selected':''}>4 portas</option>
+    </select></div></div>
+    <div class="field"><label>Dobradiça / porta</label><div class="inwrap"><select id="f-dobr">
+      <option value="reta" selected>Reta — porta sobreposta</option>
+      <option value="curva">Curva — porta embutida</option>
+    </select></div></div>
+    <div class="field"><label>Posição das gavetas</label><div class="inwrap"><select id="f-gpos">
+      <option value="cima" selected>Gavetas em cima</option>
+      <option value="baixo">Gavetas embaixo</option>
+    </select></div></div>
   `;
 
   cfg.innerHTML = `
@@ -346,8 +357,18 @@ function montarConfig(id){
     </div>
 
     <div class="subhead">Divisões internas</div>
-    <div class="grid g2">
+    <div class="grid g3">
       ${opcoesExtra}
+    </div>
+
+    <div class="subhead">Custos (opcional · valores médios, ajuste aos seus)</div>
+    <div class="grid g3">
+      <div class="field"><label>Chapa estrutura</label><div class="inwrap"><span class="rs">R$</span><input type="number" id="f-pc-est" value="230" min="0" step="1" class="hasrs"></div></div>
+      <div class="field"><label>Chapa do fundo</label><div class="inwrap"><span class="rs">R$</span><input type="number" id="f-pc-fun" value="95" min="0" step="1" class="hasrs"></div></div>
+      <div class="field"><label>Fita de borda</label><div class="inwrap"><span class="rs">R$</span><input type="number" id="f-pc-fita" value="2.5" min="0" step="0.5" class="hasrs"><span class="unit">/m</span></div></div>
+      <div class="field"><label>Dobradiça</label><div class="inwrap"><span class="rs">R$</span><input type="number" id="f-pc-dob" value="6" min="0" step="0.5" class="hasrs"><span class="unit">/un</span></div></div>
+      <div class="field"><label>Corrediça</label><div class="inwrap"><span class="rs">R$</span><input type="number" id="f-pc-cor" value="18" min="0" step="1" class="hasrs"><span class="unit">/par</span></div></div>
+      <div class="field"><label>Puxador</label><div class="inwrap"><span class="rs">R$</span><input type="number" id="f-pc-pux" value="8" min="0" step="1" class="hasrs"><span class="unit">/un</span></div></div>
     </div>
 
     <div class="photo">
@@ -400,6 +421,9 @@ function calcular(){
   const portas = document.getElementById('f-portas') ? +document.getElementById('f-portas').value : 0;
   const nPrat = document.getElementById('f-prat') ? +document.getElementById('f-prat').value : 0;
   const nGav = document.getElementById('f-gav') ? +document.getElementById('f-gav').value : 0;
+  const dobr = document.getElementById('f-dobr') ? document.getElementById('f-dobr').value : 'reta';
+  const galt = document.getElementById('f-galt') ? +document.getElementById('f-galt').value : 180;
+  const gpos = document.getElementById('f-gpos') ? document.getElementById('f-gpos').value : 'cima';
 
   const pecas = [];   // {nome, qtd, c, l, esp, grupo}
   const avisos = [];
@@ -421,11 +445,21 @@ function calcular(){
     larguraVaoPrat = (iL - e)/2;     // prateleiras de um lado só
   }
 
-  // ---- prateleiras ----
+  // ---- zonas da frente: faixa de gavetas x faixa de portas ----
+  const folgaFundo = (fundoTipo==='sobre') ? ef : 0;
+  const pratP = Math.max(60, P - folgaFundo - 8);   // respiro frontal
+  const faixaGav   = nGav>0 ? nGav*galt : 0;
+  const faixaPorta = portas>0 ? Math.max(0, A - faixaGav) : 0;
+  const combinado  = (nGav>0 && portas>0);
+
+  // ---- prateleiras (na zona das portas) ----
   if(nPrat>0){
-    const folgaFundo = (fundoTipo==='sobre') ? ef : 0;
-    const pratP = Math.max(60, P - folgaFundo - 8);  // respiro frontal
     pecas.push({nome:'Prateleira', qtd:nPrat, c:larguraVaoPrat, l:pratP, esp:e});
+  }
+
+  // ---- travessa fixa separando gavetas e portas ----
+  if(combinado){
+    pecas.push({nome:'Travessa / prateleira fixa', qtd:1, c:larguraVaoPrat, l:pratP, esp:e});
   }
 
   // ---- cabideiro (guarda-roupa) ----
@@ -436,29 +470,39 @@ function calcular(){
 
   // ---- gavetas ----
   if(nGav>0){
-    const altGav = Math.floor(A/nGav);
-    // frentes sobrepostas
-    pecas.push({nome:'Frente de gaveta', qtd:nGav, c:L-4, l:altGav-4, esp:e});
-    // caixa simples da gaveta (corrediça ~13mm de folga cada lado)
-    const folgaCorr = 13;
+    pecas.push({nome:'Frente de gaveta', qtd:nGav, c:L-4, l:galt-4, esp:e});
+    const folgaCorr = 13;                          // corrediça telescópica
     const larguraCaixa = iL - 2*folgaCorr;
-    const profCaixa = P - 30;            // recuo da frente
-    const altCaixa = altGav - 30;
+    const profCaixa = P - 30;                      // recuo da frente
+    const altCaixa = Math.max(60, galt - 40);
     pecas.push({nome:'Lateral de gaveta', qtd:nGav*2, c:profCaixa, l:altCaixa, esp:e});
     pecas.push({nome:'Frente/traseira de gaveta', qtd:nGav*2, c:larguraCaixa, l:altCaixa, esp:e});
     pecas.push({nome:'Fundo de gaveta', qtd:nGav, c:larguraCaixa+2*e, l:profCaixa, esp:ef});
-    avisos.push('Folga das gavetas calculada para corrediça telescópica (13 mm por lado). Confira o modelo de corrediça que você vai usar.');
+    avisos.push('Folga das gavetas para corrediça telescópica (13 mm por lado). Confira a corrediça que você vai usar.');
+    if(faixaGav > A) avisos.push('As gavetas (altura × quantidade) passam da altura do móvel — reduza a altura de cada gaveta ou a quantidade.');
   }
 
-  // ---- portas ----
-  if(portas===1){
-    pecas.push({nome:'Porta', qtd:1, c:A-4, l:L-4, esp:e});
-  } else if(portas>=2){
-    const lp = (L/portas)-3;
-    pecas.push({nome:'Porta', qtd:portas, c:A-4, l:lp, esp:e});
-    if(lp>600) avisos.push('Portas com mais de 600 mm de largura tendem a empenar — considere mais portas.');
+  // ---- portas (com escolha de dobradiça) ----
+  let alturaPorta = 0;
+  if(portas>0){
+    const alturaZona = (nGav>0) ? faixaPorta : A;
+    let pAlt, pLarg;
+    if(dobr==='reta'){                 // sobreposta: porta cobre a frente
+      pLarg = (L/portas) - 3;
+      pAlt  = alturaZona - 3;
+    } else {                           // curva: porta embutida no vão
+      pLarg = (iL/portas) - 4;
+      pAlt  = ((nGav>0) ? (alturaZona - e) : (A - 2*e)) - 4;
+    }
+    alturaPorta = pAlt;
+    pecas.push({nome:'Porta', qtd:portas, c:pAlt, l:pLarg, esp:e});
+    if(pLarg>600) avisos.push('Portas com mais de 600 mm de largura tendem a empenar — considere mais portas.');
+    if(pAlt>2100) avisos.push('Portas muito altas (>2,10 m) podem entortar — avalie dividir em porta + maleiro.');
+    avisos.push(dobr==='reta'
+      ? 'Dobradiça reta (sobrepor): a porta fica na frente e cobre a lateral — use caneco de curvatura 0 (reta).'
+      : 'Dobradiça curva (embutir): a porta fica dentro do vão — use caneco curvo/super-curvo conforme a aplicação.');
+    if(combinado) avisos.push('Layout combinado: gavetas ' + (gpos==='cima'?'em cima':'embaixo') + ' e portas no restante da frente.');
   }
-  if((portas>0) && (A-4)>2100) avisos.push('Portas muito altas (>2,10 m) podem entortar — avalie dividir em porta + maleiro.');
 
   // ---- fundo ----
   if(fundoTipo!=='nao'){
@@ -471,7 +515,17 @@ function calcular(){
   // validações
   if(iL<=0) avisos.push('Largura menor que a soma das laterais — aumente a largura.');
 
-  return {pecas, avisos, L, A, P, e, ef, modelo:m.nome};
+  // ---- ferragens (quantidades calculadas) ----
+  const dobPorPorta = alturaPorta<=900?2 : alturaPorta<=1500?3 : alturaPorta<=1900?4 : 5;
+  const ferragens = {
+    dobradicas: portas>0 ? portas*dobPorPorta : 0,
+    corredicas: nGav,                 // pares
+    puxadores:  portas + nGav,
+    suportes:   nPrat*4,              // suportes de prateleira móvel
+    parafusos:  24 + nPrat*8 + nGav*6 + portas*8 + (fundoTipo!=='nao'?12:0)
+  };
+
+  return {pecas, avisos, L, A, P, e, ef, modelo:m.nome, ferragens};
 }
 
 /* ====================== PACKER (aproveitamento) ====================== */
@@ -539,12 +593,13 @@ function gerar(){
 
   const corDe = esp=> esp>=15?'#d4501c': (esp<=6?'#37506a':'#7a6f5e');
 
-  let totalChapas=0; let sheetHtml='';
+  let totalChapas=0, chapasEst=0, chapasFundo=0; let sheetHtml='';
   Object.keys(grupos).sort((a,b)=>b-a).forEach(esp=>{
     const rects=[];
     grupos[esp].forEach(p=>{ for(let i=0;i<p.qtd;i++) rects.push({w:p.c,h:p.l,nome:p.nome,cor:corDe(+esp)}); });
     const sheets=empacotar(rects);
     totalChapas+=sheets.length;
+    if(+esp>=15) chapasEst+=sheets.length; else chapasFundo+=sheets.length;
     sheets.forEach((s,i)=>{
       sheetHtml+=`<div class="sheet-block">
         <div class="shlabel"><span>Chapa MDF ${esp} mm — folha ${i+1}/${sheets.length}</span><span>${CHAPA.L} × ${CHAPA.A} mm</span></div>
@@ -555,6 +610,27 @@ function gerar(){
 
   const areaChapa = CHAPA.L*CHAPA.A;
   const aprov = Math.min(99, Math.round((areaPecas/(totalChapas*areaChapa))*100));
+
+  // ---- custos ----
+  const num = id => { const el=document.getElementById(id); return el ? (+el.value||0) : 0; };
+  const pcEst=num('f-pc-est'), pcFun=num('f-pc-fun'), pcFita=num('f-pc-fita');
+  const pcDob=num('f-pc-dob'), pcCor=num('f-pc-cor'), pcPux=num('f-pc-pux');
+  const fg = r.ferragens;
+  const fitaM = bordaMM/1000;
+  const cChapaEst=chapasEst*pcEst, cChapaFun=chapasFundo*pcFun, cFita=fitaM*pcFita;
+  const cDob=fg.dobradicas*pcDob, cCor=fg.corredicas*pcCor, cPux=fg.puxadores*pcPux;
+  const cMisc = fg.suportes*0.5 + fg.parafusos*0.10;     // estimativa de itens menores
+  const total = cChapaEst+cChapaFun+cFita+cDob+cCor+cPux+cMisc;
+  const brl = v => 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+  let custoRows=`<tr><td>Chapa MDF estrutura</td><td><span class="qbadge">${chapasEst}×</span></td><td class="dim">${brl(pcEst)}</td><td class="dim">${brl(cChapaEst)}</td></tr>`;
+  if(chapasFundo>0) custoRows+=`<tr><td>Chapa MDF fundo</td><td><span class="qbadge">${chapasFundo}×</span></td><td class="dim">${brl(pcFun)}</td><td class="dim">${brl(cChapaFun)}</td></tr>`;
+  custoRows+=`<tr><td>Fita de borda</td><td><span class="qbadge">${fitaM.toFixed(1)} m</span></td><td class="dim">${brl(pcFita)}/m</td><td class="dim">${brl(cFita)}</td></tr>`;
+  if(fg.dobradicas>0) custoRows+=`<tr><td>Dobradiça (caneco)</td><td><span class="qbadge">${fg.dobradicas}×</span></td><td class="dim">${brl(pcDob)}</td><td class="dim">${brl(cDob)}</td></tr>`;
+  if(fg.corredicas>0) custoRows+=`<tr><td>Corrediça (par)</td><td><span class="qbadge">${fg.corredicas}×</span></td><td class="dim">${brl(pcCor)}</td><td class="dim">${brl(cCor)}</td></tr>`;
+  if(fg.puxadores>0) custoRows+=`<tr><td>Puxador</td><td><span class="qbadge">${fg.puxadores}×</span></td><td class="dim">${brl(pcPux)}</td><td class="dim">${brl(cPux)}</td></tr>`;
+  custoRows+=`<tr><td>Diversos (≈${fg.parafusos} parafusos${fg.suportes?', '+fg.suportes+' suportes':''})</td><td><span class="qbadge">—</span></td><td class="dim">—</td><td class="dim">${brl(cMisc)}</td></tr>`;
+  custoRows+=`<tr style="border-top:2px solid var(--line-strong)"><td><b>Total estimado</b></td><td></td><td></td><td class="dim"><b>${brl(total)}</b></td></tr>`;
 
   // tabela
   let rows='';
@@ -585,6 +661,7 @@ function gerar(){
       <div class="metric"><div class="lb">Chapas necessárias</div><div class="vl">${totalChapas}</div></div>
       <div class="metric"><div class="lb">Aproveitamento</div><div class="vl">${aprov}<small>%</small></div></div>
       <div class="metric"><div class="lb">Fita de borda</div><div class="vl">${(bordaMM/1000).toFixed(1)}<small> m máx</small></div></div>
+      <div class="metric" style="background:var(--ink)"><div class="lb" style="color:rgba(241,236,225,.65)">Custo estimado</div><div class="vl" style="color:var(--paper);font-size:21px">${brl(total)}</div></div>
     </div>
 
     <div class="panel">
@@ -596,6 +673,15 @@ function gerar(){
       </table>
       ${avisosHtml}
       ${refHtml}
+    </div>
+
+    <div class="panel">
+      <h4>Ferragens e custos</h4>
+      <p class="sub">Quantidades calculadas a partir do projeto. Os preços são médios e editáveis lá em cima — ajuste aos da sua região. Valores são uma estimativa, não um orçamento fechado.</p>
+      <table>
+        <thead><tr><th>Item</th><th>Qtd</th><th>Preço un.</th><th>Subtotal</th></tr></thead>
+        <tbody>${custoRows}</tbody>
+      </table>
     </div>
 
     <div class="panel">
