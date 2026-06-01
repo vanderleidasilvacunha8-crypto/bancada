@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bancada · Plano de Corte</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1b1915">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bancada">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f1ece1;
+  --paper2:#e9e2d3;
+  --card:#fbf8f1;
+  --ink:#1b1915;
+  --ink-soft:#5b554a;
+  --accent:#d4501c;
+  --accent-deep:#b13d12;
+  --steel:#1c2c3a;
+  --steel-soft:#37506a;
+  --line:rgba(27,25,21,.14);
+  --line-strong:rgba(27,25,21,.28);
+  --good:#3a7d44;
+  --warn:#b9791a;
+  --r:14px;
+  --font-disp:'Bricolage Grotesque',serif;
+  --font:'Hanken Grotesk',sans-serif;
+  --mono:'Space Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 12% -10%, #f7f2e7 0%, transparent 45%),
+    radial-gradient(circle at 100% 0%, #ece4d2 0%, transparent 40%),
+    var(--paper);
+  background-attachment:fixed;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* ---------- header ---------- */
+header{padding:42px 0 14px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{
+  width:46px;height:46px;border-radius:11px;flex:none;
+  background:var(--ink);display:grid;place-items:center;
+  box-shadow:4px 4px 0 var(--accent);
+}
+.logo svg{width:28px;height:28px}
+.brand h1{
+  font-family:var(--font-disp);font-weight:800;font-size:26px;letter-spacing:-.02em;line-height:1;
+}
+.brand .tag{font-family:var(--mono);font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.18em;margin-top:3px}
+.lede{margin-top:26px;max-width:640px}
+.lede h2{font-family:var(--font-disp);font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.02;letter-spacing:-.025em}
+.lede h2 em{font-style:normal;color:var(--accent);position:relative}
+.lede p{margin-top:14px;color:var(--ink-soft);font-size:16px;max-width:540px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.step{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:30px;color:var(--ink-soft)}
+.step b{color:var(--accent);font-weight:700}
+
+/* ---------- section heads ---------- */
+.shead{display:flex;align-items:baseline;gap:14px;margin:46px 0 18px}
+.shead .num{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:700}
+.shead h3{font-family:var(--font-disp);font-weight:700;font-size:22px;letter-spacing:-.01em}
+.shead .rule{flex:1;height:1px;background:var(--line);align-self:center}
+
+/* ---------- gallery ---------- */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:16px}
+.mcard{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px 18px 16px;cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .16s ease, box-shadow .16s ease, border-color .16s;
+}
+.mcard:hover{transform:translateY(-3px);box-shadow:6px 8px 0 rgba(27,25,21,.07);border-color:var(--line-strong)}
+.mcard.sel{border-color:var(--accent);box-shadow:5px 6px 0 var(--accent)}
+.mcard .draw{height:120px;display:grid;place-items:center;margin-bottom:10px}
+.mcard .draw svg{width:100%;height:100%}
+.mcard h4{font-family:var(--font-disp);font-weight:600;font-size:16px;letter-spacing:-.01em}
+.mcard .dims{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:3px}
+.mcard .pick{position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line-strong);display:grid;place-items:center;opacity:0;transition:.16s}
+.mcard.sel .pick{opacity:1;background:var(--accent);border-color:var(--accent)}
+.mcard.sel .pick svg{stroke:#fff}
+
+/* ---------- config ---------- */
+.config{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin-top:6px;display:none}
+.config.on{display:block;animation:rise .3s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cfg-top{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.cfg-top .ic{width:54px;height:54px;border-radius:12px;background:var(--paper2);display:grid;place-items:center;flex:none}
+.cfg-top .ic svg{width:40px;height:40px}
+.cfg-top h3{font-family:var(--font-disp);font-weight:700;font-size:20px}
+.cfg-top p{font-size:13px;color:var(--ink-soft)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.field .inwrap{position:relative}
+.field input,.field select{
+  width:100%;font-family:var(--mono);font-size:15px;color:var(--ink);
+  background:var(--paper);border:1.5px solid var(--line);border-radius:9px;
+  padding:11px 13px;transition:border-color .15s,box-shadow .15s;
+}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(212,80,28,.15)}
+.field .unit{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:12px;color:var(--ink-soft);pointer-events:none}
+.subhead{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft);margin:24px 0 12px;display:flex;align-items:center;gap:10px}
+.subhead::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.photo{margin-top:22px;border:1.5px dashed var(--line-strong);border-radius:11px;padding:16px;display:flex;align-items:center;gap:16px;background:var(--paper)}
+.photo .thumb{width:64px;height:64px;border-radius:9px;background:var(--paper2);display:grid;place-items:center;flex:none;overflow:hidden}
+.photo .thumb img{width:100%;height:100%;object-fit:cover}
+.photo .thumb svg{width:30px;height:30px;opacity:.4}
+.photo .txt{flex:1;font-size:13px;color:var(--ink-soft)}
+.photo .txt b{color:var(--ink);font-size:14px;display:block;margin-bottom:2px}
+.photo input[type=file]{display:none}
+.photo .btn-up{font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;background:var(--ink);color:var(--paper);border:none;padding:9px 15px;border-radius:8px}
+
+.cfg-actions{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap}
+.btn{font-family:var(--font);font-weight:700;font-size:15px;cursor:pointer;border:none;border-radius:10px;padding:13px 24px;transition:transform .12s,box-shadow .12s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:4px 4px 0 var(--accent-deep)}
+.btn-primary:hover{background:var(--accent-deep)}
+.btn-ghost{background:transparent;color:var(--ink-soft);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:var(--line-strong);color:var(--ink)}
+
+/* ---------- results ---------- */
+.results{display:none;margin-top:8px}
+.results.on{display:block}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:8px}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.metric .lb{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);font-weight:600}
+.metric .vl{font-family:var(--font-disp);font-weight:800;font-size:27px;letter-spacing:-.02em;margin-top:4px;line-height:1}
+.metric .vl small{font-family:var(--mono);font-size:13px;font-weight:400;color:var(--ink-soft)}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-top:18px}
+.panel > h4{font-family:var(--font-disp);font-weight:700;font-size:18px;margin-bottom:4px}
+.panel > .sub{font-size:13px;color:var(--ink-soft);margin-bottom:16px}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{text-align:left;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);font-weight:700;padding:8px 10px;border-bottom:2px solid var(--line-strong)}
+tbody td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+td.dim{font-family:var(--mono);font-weight:700}
+.matchip{display:inline-block;font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:20px;font-weight:700}
+.m15{background:rgba(212,80,28,.13);color:var(--accent-deep)}
+.m4{background:rgba(28,44,58,.12);color:var(--steel)}
+.mbar{background:rgba(58,125,68,.14);color:var(--good)}
+.qbadge{font-family:var(--mono);font-weight:700;font-size:13px}
+
+.avisos{margin-top:18px;border-radius:11px;border:1px solid rgba(185,121,26,.35);background:rgba(185,121,26,.08);padding:14px 16px}
+.avisos h5{font-size:13px;font-weight:700;color:var(--warn);margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.avisos ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink-soft)}
+.avisos li{margin:3px 0}
+
+/* cut diagram */
+.sheet-wrap{display:flex;flex-direction:column;gap:18px}
+.sheet-block .shlabel{font-family:var(--mono);font-size:12px;color:var(--ink-soft);margin-bottom:7px;display:flex;justify-content:space-between}
+.sheet-svg{width:100%;border-radius:8px;display:block;background:var(--steel)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:4px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:13px;height:13px;border-radius:3px;display:inline-block}
+
+.ref-photo{margin-top:18px}
+.ref-photo img{max-width:240px;border-radius:10px;border:1px solid var(--line)}
+
+footer{padding:40px 0 60px;text-align:center;color:var(--ink-soft);font-size:12px;font-family:var(--mono)}
+footer b{color:var(--ink)}
+
+@media (max-width:620px){
+  .g3,.g2{grid-template-columns:1fr 1fr}
+  .lede h2{font-size:30px}
+}
+
+/* print */
+@media print{
+  body{background:#fff}
+  header .lede,.gallery,.config,.shead,.cfg-actions,.btn,footer,.photo,.steps{display:none!important}
+  .results{display:block!important}
+  .panel,.metric,.mcard{box-shadow:none!important;border-color:#ccc}
+  .sheet-svg{background:#1c2c3a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .matchip,.metric .vl small{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f1ece1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v6l9 4 9-4V7"/><path d="M12 11v6"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Bancada</h1>
+        <div class="tag">Plano de corte · MDF</div>
+      </div>
+    </div>
+
+    <div class="lede">
+      <h2>Escolha o móvel, dê as <em>medidas</em>, receba o corte.</h2>
+      <p>Modelos prontos de marcenaria. Você informa altura, largura e profundidade — a Bancada calcula cada peça em MDF, o fundo, as portas e o aproveitamento da chapa. É só mandar serrar e montar.</p>
+      <div class="steps">
+        <div class="step"><b>1.</b> Escolha o modelo</div>
+        <div class="step"><b>2.</b> Informe A × L × P</div>
+        <div class="step"><b>3.</b> Gere o plano de corte</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="shead">
+    <span class="num">01</span><h3>Modelos prontos</h3><span class="rule"></span>
+  </div>
+  <div class="gallery" id="gallery"></div>
+
+  <div class="shead" id="cfg-head" style="display:none">
+    <span class="num">02</span><h3>Medidas e opções</h3><span class="rule"></span>
+  </div>
+  <section class="config" id="config"></section>
+
+  <div class="shead" id="res-head" style="display:none">
+    <span class="num">03</span><h3>Plano de corte</h3><span class="rule"></span>
+  </div>
+  <section class="results" id="results"></section>
+
+  <footer>
+    Bancada · plano de corte para pequenos móveis · medidas em <b>milímetros</b> · confira sempre antes de cortar.
+  </footer>
+</div>
+
+<script>
+/* ====================== MODELOS ====================== */
+const ICONS = {
+  balcao:`<svg viewBox="0 0 100 100" fill="none" stroke="#1b1915" stroke-width="2"><rect x="14" y="30" width="72" height="50" rx="2"/><line x1="50" y1="30" x2="50" y2="80"/><circle cx="44" cy="55" r="1.8" fill="#d4501c" stroke="none"/><circle cx="56" cy="55" r="1.8" fill="#d4501c" stroke="none"/><rect x="14" y="24" width="72" height="6" rx="1" fill="#d4501c" stroke="none"/><line x1="20" y1="80" x2="20" y2="86"/><line x1="80" y1="80" x2="80" y2="86"/></svg>`,
+  aereo:`<svg viewBox="0 0 100 100" fill="none" stroke="#1b1915" stroke-width="2"><rect x="16" y="26" width="68" height="40" rx="2"/><line x1="50" y1="26" x2="50" y2="66"/><circle cx="44" cy="46" r="1.8" fill="#d4501c" stroke="none"/><circle cx="56" cy="46" r="1.8" fill="#d4501c" stroke="none"/><line x1="20" y1="74" x2="80" y2="74" stroke-dasharray="3 3" opacity=".4"/></svg>`,
+  guarda:`<svg viewBox="0 0 100 100" fill="none" stroke="#1b1915" stroke-width="2"><rect x="22" y="14" width="56" height="74" rx="2"/><line x1="50" y1="14" x2="50" y2="88"/><line x1="22" y1="34" x2="50" y2="34"/><line x1="22" y1="48" x2="50" y2="48"/><line x1="50" y1="40" x2="78" y2="40"/><circle cx="45" cy="51" r="1.6" fill="#d4501c" stroke="none"/><circle cx="55" cy="51" r="1.6" fill="#d4501c" stroke="none"/></svg>`,
+  banheiro:`<svg viewBox="0 0 100 100" fill="none" stroke="#1b1915" stroke-width="2"><rect x="26" y="30" width="48" height="40" rx="2"/><line x1="50" y1="30" x2="50" y2="70"/><circle cx="45" cy="50" r="1.6" fill="#d4501c" stroke="none"/><circle cx="55" cy="50" r="1.6" fill="#d4501c" stroke="none"/><line x1="30" y1="24" x2="70" y2="24" stroke="#d4501c" stroke-width="3"/></svg>`,
+  gaveteiro:`<svg viewBox="0 0 100 100" fill="none" stroke="#1b1915" stroke-width="2"><rect x="28" y="22" width="44" height="58" rx="2"/><line x1="28" y1="37" x2="72" y2="37"/><line x1="28" y1="52" x2="72" y2="52"/><line x1="28" y1="66" x2="72" y2="66"/><line x1="44" y1="29" x2="56" y2="29" stroke="#d4501c" stroke-width="2.5"/><line x1="44" y1="44" x2="56" y2="44" stroke="#d4501c" stroke-width="2.5"/><line x1="44" y1="59" x2="56" y2="59" stroke="#d4501c" stroke-width="2.5"/></svg>`,
+  nicho:`<svg viewBox="0 0 100 100" fill="none" stroke="#1b1915" stroke-width="2"><rect x="18" y="36" width="64" height="28" rx="2"/><line x1="18" y1="50" x2="82" y2="50" stroke="#d4501c"/></svg>`,
+  estante:`<svg viewBox="0 0 100 100" fill="none" stroke="#1b1915" stroke-width="2"><rect x="28" y="14" width="44" height="74" rx="2"/><line x1="28" y1="32" x2="72" y2="32" stroke="#d4501c"/><line x1="28" y1="50" x2="72" y2="50" stroke="#d4501c"/><line x1="28" y1="68" x2="72" y2="68" stroke="#d4501c"/></svg>`,
+};
+
+const MODELOS = {
+  balcao:   {nome:'Balcão de cozinha', icon:ICONS.balcao,   d:{L:800,A:700,P:550},  prat:1, portas:2, gav:0, divisoria:false, cabide:false, pe:true},
+  aereo:    {nome:'Armário aéreo',     icon:ICONS.aereo,    d:{L:800,A:700,P:350},  prat:1, portas:2, gav:0, divisoria:false, cabide:false, pe:false},
+  guarda:   {nome:'Guarda-roupa',      icon:ICONS.guarda,   d:{L:1500,A:2200,P:550},prat:3, portas:3, gav:0, divisoria:true,  cabide:true,  pe:false},
+  banheiro: {nome:'Armário de banheiro',icon:ICONS.banheiro,d:{L:600,A:600,P:300},  prat:1, portas:2, gav:0, divisoria:false, cabide:false, pe:false},
+  gaveteiro:{nome:'Gaveteiro',         icon:ICONS.gaveteiro,d:{L:500,A:700,P:500},  prat:0, portas:0, gav:4, divisoria:false, cabide:false, pe:true},
+  nicho:    {nome:'Nicho / Prateleira',icon:ICONS.nicho,    d:{L:600,A:350,P:250},  prat:1, portas:0, gav:0, divisoria:false, cabide:false, pe:false, semFundo:true},
+  estante:  {nome:'Estante',           icon:ICONS.estante,  d:{L:800,A:1800,P:300}, prat:4, portas:0, gav:0, divisoria:false, cabide:false, pe:false},
+};
+
+const CHAPA = {L:2750, A:1850};   // chapa padrão de MDF (mm)
+const KERF = 4;                   // espessura do corte de serra (mm)
+
+let selecionado = null;
+let refPhotoData = null;
+
+/* ====================== GALERIA ====================== */
+const gallery = document.getElementById('gallery');
+Object.entries(MODELOS).forEach(([id,m])=>{
+  const c = document.createElement('div');
+  c.className='mcard'; c.dataset.id=id;
+  c.innerHTML = `
+    <div class="pick"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div class="draw">${m.icon}</div>
+    <h4>${m.nome}</h4>
+    <div class="dims">${m.d.L} × ${m.d.A} × ${m.d.P} mm</div>`;
+  c.onclick=()=>selecionar(id);
+  gallery.appendChild(c);
+});
+
+function selecionar(id){
+  selecionado=id;
+  document.querySelectorAll('.mcard').forEach(c=>c.classList.toggle('sel',c.dataset.id===id));
+  montarConfig(id);
+}
+
+/* ====================== CONFIG ====================== */
+function montarConfig(id){
+  const m = MODELOS[id];
+  document.getElementById('cfg-head').style.display='flex';
+  const cfg = document.getElementById('config');
+  cfg.classList.add('on');
+
+  const opcoesExtra = `
+    ${m.gav>0 ? `
+      <div class="field"><label>Nº de gavetas</label><div class="inwrap"><input type="number" id="f-gav" value="${m.gav}" min="1" max="8"></div></div>
+    ` : `
+      <div class="field"><label>Nº de prateleiras</label><div class="inwrap"><input type="number" id="f-prat" value="${m.prat}" min="0" max="12"></div></div>
+      <div class="field"><label>Portas</label><div class="inwrap"><select id="f-portas">
+        <option value="0" ${m.portas===0?'selected':''}>Sem porta (aberto)</option>
+        <option value="1" ${m.portas===1?'selected':''}>1 porta</option>
+        <option value="2" ${m.portas===2?'selected':''}>2 portas</option>
+        <option value="3" ${m.portas===3?'selected':''}>3 portas</option>
+      </select></div></div>
+    `}
+  `;
+
+  cfg.innerHTML = `
+    <div class="cfg-top">
+      <div class="ic">${m.icon}</div>
+      <div>
+        <h3>${m.nome}</h3>
+        <p>Informe as medidas externas do móvel. Padrão sugerido já preenchido.</p>
+      </div>
+    </div>
+
+    <div class="grid g3">
+      <div class="field"><label>Largura (L)</label><div class="inwrap"><input type="number" id="f-L" value="${m.d.L}" min="100"><span class="unit">mm</span></div></div>
+      <div class="field"><label>Altura (A)</label><div class="inwrap"><input type="number" id="f-A" value="${m.d.A}" min="100"><span class="unit">mm</span></div></div>
+      <div class="field"><label>Profundidade (P)</label><div class="inwrap"><input type="number" id="f-P" value="${m.d.P}" min="80"><span class="unit">mm</span></div></div>
+    </div>
+
+    <div class="subhead">Material &amp; montagem</div>
+    <div class="grid g3">
+      <div class="field"><label>Espessura estrutura</label><div class="inwrap"><select id="f-esp">
+        <option value="15" selected>MDF 15 mm</option>
+        <option value="18">MDF 18 mm</option>
+        <option value="6">MDF 6 mm</option>
+      </select></div></div>
+      <div class="field"><label>Espessura do fundo</label><div class="inwrap"><select id="f-espf">
+        <option value="4" selected>MDF 4 mm</option>
+        <option value="3">MDF 3 mm</option>
+        <option value="6">MDF 6 mm</option>
+        <option value="15">Mesma da estrutura</option>
+      </select></div></div>
+      <div class="field"><label>Fundo</label><div class="inwrap"><select id="f-fundo">
+        <option value="sobre" selected>Sobreposto (parafusado)</option>
+        <option value="encaixe">Encaixado (rebaixo)</option>
+        ${m.semFundo?'<option value="nao">Sem fundo</option>':''}
+      </select></div></div>
+    </div>
+
+    <div class="subhead">Divisões internas</div>
+    <div class="grid g2">
+      ${opcoesExtra}
+    </div>
+
+    <div class="photo">
+      <div class="thumb" id="thumb">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1b1915" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-4 4-2-2-7 7"/></svg>
+      </div>
+      <div class="txt">
+        <b>Foto de referência (opcional)</b>
+        Anexe uma foto do móvel que você quer copiar — ela aparece junto do plano impresso pra te guiar na montagem.
+      </div>
+      <label class="btn-up">Anexar foto<input type="file" id="f-photo" accept="image/*"></label>
+    </div>
+
+    <div class="cfg-actions">
+      <button class="btn btn-primary" onclick="gerar()">Gerar plano de corte →</button>
+      <button class="btn btn-ghost" onclick="resetar()">Limpar</button>
+    </div>
+  `;
+
+  document.getElementById('f-photo').addEventListener('change',e=>{
+    const file=e.target.files[0]; if(!file) return;
+    const r=new FileReader();
+    r.onload=ev=>{ refPhotoData=ev.target.result;
+      document.getElementById('thumb').innerHTML=`<img src="${refPhotoData}" alt="ref">`; };
+    r.readAsDataURL(file);
+  });
+
+  document.getElementById('cfg-head').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function resetar(){
+  selecionado=null; refPhotoData=null;
+  document.querySelectorAll('.mcard').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('config').classList.remove('on');
+  document.getElementById('cfg-head').style.display='none';
+  document.getElementById('results').classList.remove('on');
+  document.getElementById('res-head').style.display='none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ====================== MOTOR DE CORTE ====================== */
+function calcular(){
+  const m = MODELOS[selecionado];
+  const L = +document.getElementById('f-L').value;
+  const A = +document.getElementById('f-A').value;
+  const P = +document.getElementById('f-P').value;
+  const e = +document.getElementById('f-esp').value;
+  const ef = +document.getElementById('f-espf').value;
+  const fundoTipo = document.getElementById('f-fundo').value;
+  const portas = document.getElementById('f-portas') ? +document.getElementById('f-portas').value : 0;
+  const nPrat = document.getElementById('f-prat') ? +document.getElementById('f-prat').value : 0;
+  const nGav = document.getElementById('f-gav') ? +document.getElementById('f-gav').value : 0;
+
+  const pecas = [];   // {nome, qtd, c, l, esp, grupo}
+  const avisos = [];
+  const iL = L - 2*e;          // largura interna entre as laterais
+
+  // ---- carcaça (laterais inteiras; tampo e base entre as laterais) ----
+  pecas.push({nome:'Lateral', qtd:2, c:A, l:P, esp:e});
+  pecas.push({nome:'Tampo', qtd:1, c:iL, l:P, esp:e});
+  pecas.push({nome:'Base', qtd:1, c:iL, l:P, esp:e});
+
+  if(m.pe){
+    avisos.push('Móvel de chão: prevejam-se pés/rodízios ou um rodapé recuado (não incluso no MDF).');
+  }
+
+  // ---- divisória central (guarda-roupa) ----
+  let larguraVaoPrat = iL;
+  if(m.divisoria){
+    pecas.push({nome:'Divisória central', qtd:1, c:A-2*e, l:P, esp:e});
+    larguraVaoPrat = (iL - e)/2;     // prateleiras de um lado só
+  }
+
+  // ---- prateleiras ----
+  if(nPrat>0){
+    const folgaFundo = (fundoTipo==='sobre') ? ef : 0;
+    const pratP = Math.max(60, P - folgaFundo - 8);  // respiro frontal
+    pecas.push({nome:'Prateleira', qtd:nPrat, c:larguraVaoPrat, l:pratP, esp:e});
+  }
+
+  // ---- cabideiro (guarda-roupa) ----
+  if(m.cabide){
+    pecas.push({nome:'Cabideiro (barra metálica)', qtd:1, c:larguraVaoPrat, l:0, esp:0, barra:true});
+    avisos.push('Cabideiro é barra de alumínio/metal — comprar separado, não sai da chapa.');
+  }
+
+  // ---- gavetas ----
+  if(nGav>0){
+    const altGav = Math.floor(A/nGav);
+    // frentes sobrepostas
+    pecas.push({nome:'Frente de gaveta', qtd:nGav, c:L-4, l:altGav-4, esp:e});
+    // caixa simples da gaveta (corrediça ~13mm de folga cada lado)
+    const folgaCorr = 13;
+    const larguraCaixa = iL - 2*folgaCorr;
+    const profCaixa = P - 30;            // recuo da frente
+    const altCaixa = altGav - 30;
+    pecas.push({nome:'Lateral de gaveta', qtd:nGav*2, c:profCaixa, l:altCaixa, esp:e});
+    pecas.push({nome:'Frente/traseira de gaveta', qtd:nGav*2, c:larguraCaixa, l:altCaixa, esp:e});
+    pecas.push({nome:'Fundo de gaveta', qtd:nGav, c:larguraCaixa+2*e, l:profCaixa, esp:ef});
+    avisos.push('Folga das gavetas calculada para corrediça telescópica (13 mm por lado). Confira o modelo de corrediça que você vai usar.');
+  }
+
+  // ---- portas ----
+  if(portas===1){
+    pecas.push({nome:'Porta', qtd:1, c:A-4, l:L-4, esp:e});
+  } else if(portas>=2){
+    const lp = (L/portas)-3;
+    pecas.push({nome:'Porta', qtd:portas, c:A-4, l:lp, esp:e});
+    if(lp>600) avisos.push('Portas com mais de 600 mm de largura tendem a empenar — considere mais portas.');
+  }
+  if((portas>0) && (A-4)>2100) avisos.push('Portas muito altas (>2,10 m) podem entortar — avalie dividir em porta + maleiro.');
+
+  // ---- fundo ----
+  if(fundoTipo!=='nao'){
+    let fc, fl;
+    if(fundoTipo==='sobre'){ fc=A; fl=L; }
+    else { fc=A-2*e+12; fl=iL+12; }   // encaixe em rebaixo de 6mm por lado
+    pecas.push({nome:'Fundo', qtd:1, c:fc, l:fl, esp:ef});
+  }
+
+  // validações
+  if(iL<=0) avisos.push('Largura menor que a soma das laterais — aumente a largura.');
+
+  return {pecas, avisos, L, A, P, e, ef, modelo:m.nome};
+}
+
+/* ====================== PACKER (aproveitamento) ====================== */
+function empacotar(rects){
+  // rects: [{w,h,nome,cor}] já expandidos por qtd
+  const arr = rects.map(r=>({...r})).sort((a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h));
+  const sheets=[];
+  let sheet=null, shelfY=0, shelfH=0, cx=0;
+  function novaFolha(){ sheet={rects:[]}; sheets.push(sheet); shelfY=0; shelfH=0; cx=0; }
+  novaFolha();
+  for(const r of arr){
+    // orienta: maior lado deitado
+    let w=r.w, h=r.h;
+    if(w>CHAPA.L && h<=CHAPA.L){ [w,h]=[h,w]; }
+    if(w>CHAPA.L || h>CHAPA.A){ // peça maior que a chapa
+      // tenta girar
+      if(h<=CHAPA.L && w<=CHAPA.A){ [w,h]=[h,w]; }
+    }
+    // cabe na prateleira atual?
+    if(cx + w + KERF > CHAPA.L){ // nova prateleira
+      shelfY += shelfH + KERF; cx=0; shelfH=0;
+    }
+    if(shelfY + h > CHAPA.A){ // nova folha
+      novaFolha();
+    }
+    sheet.rects.push({x:cx, y:shelfY, w, h, nome:r.nome, cor:r.cor});
+    cx += w + KERF;
+    shelfH = Math.max(shelfH, h);
+  }
+  return sheets;
+}
+
+function svgFolha(sheet, idx){
+  const scale = 760/CHAPA.L;
+  const W = CHAPA.L*scale, H = CHAPA.A*scale;
+  let body=`<rect x="0" y="0" width="${W}" height="${H}" fill="#1c2c3a"/>`;
+  // grid sutil
+  for(let gx=0; gx<=CHAPA.L; gx+=250){ body+=`<line x1="${gx*scale}" y1="0" x2="${gx*scale}" y2="${H}" stroke="rgba(255,255,255,.05)"/>`; }
+  for(let gy=0; gy<=CHAPA.A; gy+=250){ body+=`<line x1="0" y1="${gy*scale}" x2="${W}" y2="${gy*scale}" stroke="rgba(255,255,255,.05)"/>`; }
+  sheet.rects.forEach(r=>{
+    const x=r.x*scale, y=r.y*scale, w=r.w*scale, h=r.h*scale;
+    const showTxt = (w>52 && h>26);
+    body+=`<g>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${r.cor}" fill-opacity="0.92" stroke="#f1ece1" stroke-width="1" rx="2"/>
+      ${showTxt?`<text x="${x+w/2}" y="${y+h/2-3}" fill="#fff" font-family="Space Mono, monospace" font-size="10" text-anchor="middle">${r.nome}</text>
+      <text x="${x+w/2}" y="${y+h/2+11}" fill="rgba(255,255,255,.75)" font-family="Space Mono, monospace" font-size="9" text-anchor="middle">${Math.round(r.w)}×${Math.round(r.h)}</text>`:''}
+    </g>`;
+  });
+  return `<svg class="sheet-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+}
+
+/* ====================== RENDER RESULTADO ====================== */
+function gerar(){
+  const r = calcular();
+  if(!r) return;
+
+  // métricas
+  let nPecas=0, areaPecas=0, bordaMM=0;
+  r.pecas.forEach(p=>{ if(p.barra) return; nPecas+=p.qtd; areaPecas+=p.c*p.l*p.qtd; bordaMM+=2*(p.c+p.l)*p.qtd; });
+
+  // separa por espessura pro packing
+  const grupos={};
+  r.pecas.forEach(p=>{ if(p.barra) return;
+    (grupos[p.esp]=grupos[p.esp]||[]).push(p); });
+
+  const corDe = esp=> esp>=15?'#d4501c': (esp<=6?'#37506a':'#7a6f5e');
+
+  let totalChapas=0; let sheetHtml='';
+  Object.keys(grupos).sort((a,b)=>b-a).forEach(esp=>{
+    const rects=[];
+    grupos[esp].forEach(p=>{ for(let i=0;i<p.qtd;i++) rects.push({w:p.c,h:p.l,nome:p.nome,cor:corDe(+esp)}); });
+    const sheets=empacotar(rects);
+    totalChapas+=sheets.length;
+    sheets.forEach((s,i)=>{
+      sheetHtml+=`<div class="sheet-block">
+        <div class="shlabel"><span>Chapa MDF ${esp} mm — folha ${i+1}/${sheets.length}</span><span>${CHAPA.L} × ${CHAPA.A} mm</span></div>
+        ${svgFolha(s,i)}
+      </div>`;
+    });
+  });
+
+  const areaChapa = CHAPA.L*CHAPA.A;
+  const aprov = Math.min(99, Math.round((areaPecas/(totalChapas*areaChapa))*100));
+
+  // tabela
+  let rows='';
+  r.pecas.forEach(p=>{
+    let chip,dim;
+    if(p.barra){ chip='<span class="matchip mbar">barra</span>'; dim=`${Math.round(p.c)} mm`; }
+    else{
+      chip=`<span class="matchip ${p.esp>=15?'m15':'m4'}">${p.esp} mm</span>`;
+      dim=`${Math.round(p.c)} × ${Math.round(p.l)}`;
+    }
+    rows+=`<tr><td>${p.nome}</td><td><span class="qbadge">${p.qtd}×</span></td><td class="dim">${dim}</td><td>${chip}</td></tr>`;
+  });
+
+  let avisosHtml='';
+  if(r.avisos.length){
+    avisosHtml=`<div class="avisos"><h5>⚠ Confira antes de cortar</h5><ul>${r.avisos.map(a=>`<li>${a}</li>`).join('')}</ul></div>`;
+  }
+
+  const refHtml = refPhotoData ? `<div class="ref-photo"><div class="subhead">Foto de referência</div><img src="${refPhotoData}"></div>` : '';
+
+  document.getElementById('res-head').style.display='flex';
+  const res=document.getElementById('results');
+  res.classList.add('on');
+  res.innerHTML=`
+    <div class="metrics">
+      <div class="metric"><div class="lb">Móvel</div><div class="vl" style="font-size:18px">${r.modelo}</div></div>
+      <div class="metric"><div class="lb">Total de peças</div><div class="vl">${nPecas}</div></div>
+      <div class="metric"><div class="lb">Chapas necessárias</div><div class="vl">${totalChapas}</div></div>
+      <div class="metric"><div class="lb">Aproveitamento</div><div class="vl">${aprov}<small>%</small></div></div>
+      <div class="metric"><div class="lb">Fita de borda</div><div class="vl">${(bordaMM/1000).toFixed(1)}<small> m máx</small></div></div>
+    </div>
+
+    <div class="panel">
+      <h4>Lista de corte</h4>
+      <p class="sub">Medidas finais de cada peça (já com desconto das espessuras). Some a fita de borda só nas faces aparentes.</p>
+      <table>
+        <thead><tr><th>Peça</th><th>Qtd</th><th>Dimensão (mm)</th><th>Material</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      ${avisosHtml}
+      ${refHtml}
+    </div>
+
+    <div class="panel">
+      <h4>Aproveitamento da chapa</h4>
+      <p class="sub">Disposição estimada das peças na chapa padrão de ${CHAPA.L}×${CHAPA.A} mm (corte de serra de ${KERF} mm considerado). É uma sugestão — a serraria pode otimizar diferente.</p>
+      <div class="legend">
+        <span><i style="background:#d4501c"></i>Estrutura (15/18 mm)</span>
+        <span><i style="background:#37506a"></i>Fundo (3–6 mm)</span>
+      </div>
+      <div class="sheet-wrap" style="margin-top:14px">${sheetHtml}</div>
+    </div>
+
+    <div class="cfg-actions">
+      <button class="btn btn-primary" onclick="window.print()">🖨 Imprimir / salvar PDF</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('cfg-head').scrollIntoView({behavior:'smooth'})">↑ Ajustar medidas</button>
+    </div>
+  `;
+  document.getElementById('res-head').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ====================== PWA / OFFLINE ====================== */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
